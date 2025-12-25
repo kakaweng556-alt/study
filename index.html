@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Night</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Playfair+Display:wght@600&family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+    color: #f5f5f5;
+
+    /* 🎨 关键：完整背景渐变 */
+    background:
+        radial-gradient(ellipse at bottom, rgba(255,200,120,0.15), transparent 55%),
+        linear-gradient(to bottom, #04060c 0%, #0b1b2f 40%, #142c44 70%, #1e3a52 100%);
+}
+
+/* ===== 极光柔光层 ===== */
+body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 30%, rgba(120,180,255,0.12), transparent 40%),
+        radial-gradient(circle at 80% 40%, rgba(255,180,120,0.10), transparent 45%);
+    z-index: 1;
+}
+
+/* ===== 主标题 ===== */
+.header {
+    position: absolute;
+    top: 32%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 5;
+}
+
+.header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 3.8rem;
+    letter-spacing: 4px;
+    color: #f6d58f;
+    text-shadow: 0 0 35px rgba(246,213,143,0.45);
+}
+
+.header p {
+    margin-top: 18px;
+    opacity: 0.8;
+}
+
+/* ===== 圣诞快乐 ===== */
+.blessing {
+    position: absolute;
+    bottom: 22%;
+    left: 50%;
+    transform: translateX(-50%) scale(0.95);
+    font-family: 'Playfair Display', serif;
+    font-size: 3.2rem;
+    letter-spacing: 6px;
+    color: #fff;
+    opacity: 0;
+    text-shadow:
+        0 0 25px rgba(255,255,255,0.45),
+        0 0 50px rgba(255,200,140,0.35);
+    transition: all 1.2s ease;
+    z-index: 6;
+}
+
+.blessing.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+
+/* ===== 雪 ===== */
+.snow {
+    position: absolute;
+    top: -10px;
+    color: white;
+    opacity: 0.65;
+    animation: fall linear infinite;
+    z-index: 2;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh);
+    }
+}
+
+/* ===== 圣诞灯光点 ===== */
+.lights {
+    position: absolute;
+    bottom: 10%;
+    width: 100%;
+    height: 120px;
+    background:
+        radial-gradient(circle, rgba(255,200,120,0.8) 2px, transparent 4px);
+    background-size: 80px 80px;
+    opacity: 0.35;
+    filter: blur(0.3px);
+    z-index: 3;
+}
+
+/* ===== 雪地反光 ===== */
+.ground {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 30%;
+    background: linear-gradient(to top, rgba(255,255,255,0.08), transparent);
+    z-index: 4;
+}
+
+/* ===== 烟花 ===== */
+canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+}
+
+@media (max-width: 600px) {
+    .header h1 {
+        font-size: 2.4rem;
+    }
+    .blessing {
+        font-size: 2.2rem;
+        letter-spacing: 3px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>CHRISTMAS NIGHT</h1>
+    <p>Click anywhere to celebrate</p>
+</div>
+
+<div class="blessing" id="blessing">圣 诞 快 乐</div>
+
+<div class="lights"></div>
+<div class="ground"></div>
+
+<canvas id="fireworks"></canvas>
+
+<script>
+/* ===== 雪 ===== */
+function snow() {
+    const s = document.createElement("div");
+    s.className = "snow";
+    s.innerHTML = "❄";
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.fontSize = Math.random() * 10 + 8 + "px";
+    s.style.animationDuration = Math.random() * 9 + 6 + "s";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 15000);
+}
+setInterval(snow, 280);
+
+/* ===== 烟花 ===== */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+}
+resize();
+window.onresize = resize;
+
+let particles = [];
+
+function firework(x, y) {
+    for (let i = 0; i < 60; i++) {
+        particles.push({
+            x, y,
+            a: Math.random() * Math.PI * 2,
+            s: Math.random() * 4 + 1,
+            l: 80,
+            c: `hsl(${Math.random()*360},70%,65%)`
+        });
+    }
+}
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach((p,i)=>{
+        p.x += Math.cos(p.a)*p.s;
+        p.y += Math.sin(p.a)*p.s;
+        p.l--;
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,2,0,Math.PI*2);
+        ctx.fill();
+        if(p.l<=0) particles.splice(i,1);
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* ===== 点击 ===== */
+document.body.onclick = () => {
+    document.getElementById("blessing").classList.add("show");
+    for(let i=0;i<4;i++){
+        firework(Math.random()*innerWidth, innerHeight*0.35);
+    }
+};
+</script>
+
+</body>
+</html>
